@@ -1,14 +1,14 @@
 # ESP32-S3 智能唤醒器
 
-![version](https://img.shields.io/badge/version-0.1.1-blue)
+![version](https://img.shields.io/badge/version-0.1.2-blue)
 
 基于 **微雪 ESP32-S3-Touch-AMOLED-2.16** 开发板的智能唤醒终端项目，使用 **VS Code + PlatformIO（Arduino 框架）** 开发。
 
 项目目标是把 2.16 英寸 AMOLED 触控屏、AXP2101 电源管理、Wi-Fi/MQTT 与 BLE 唤醒整合为一个可扩展的桌面智能终端骨架。
 
-> **当前版本**：`0.1.1`（2026-12-02 17:31 +0800）— 详见 [CHANGELOG.md](CHANGELOG.md)
+> **当前版本**：`0.1.2`（2026-12-02 18:42 +0800）— 详见 [CHANGELOG.md](CHANGELOG.md)
 >
-> **当前状态**：项目骨架阶段。已完成 PlatformIO 配置、引脚定义、共享 I2C 初始化、初始化状态返回、主循环钩子与各模块占位函数；屏幕点亮、触摸、网络与 BLE 的具体逻辑仍待实现。
+> **当前状态**：骨架阶段，**已完整编译通过**（RAM 7.4% / Flash 4.9%）。已完成 PlatformIO 配置、引脚定义、共享 I2C 初始化、初始化状态返回、主循环钩子与各模块占位函数；屏幕点亮、触摸、网络与 BLE 的具体逻辑仍待实现。
 
 ## 硬件平台
 
@@ -82,6 +82,7 @@ CHANGELOG.md        版本变更记录（每次改动必须登记）
 
 | 版本 | 时间（+0800） | 说明 |
 | --- | --- | --- |
+| 0.1.2 | 2026-12-02 18:42 | 修复依赖解析与中文路径问题，首次编译通过 |
 | 0.1.1 | 2026-12-02 17:31 | 建立更新日志机制，README 补充版本规范 |
 | 0.1.0 | 2026-12-02 17:27 | 重构模块接口，统一 I2C 与启动流程 |
 | 0.0.2 | 2026-12-02 17:21 | 新增项目介绍 README |
@@ -108,18 +109,27 @@ CHANGELOG.md        版本变更记录（每次改动必须登记）
 
 ## 快速开始
 
-1. 安装 VS Code 与 PlatformIO 插件，克隆本仓库。
+> **路径要求**：项目必须放在**纯 ASCII 路径**下（如 `D:\wx-wakeup`）。ESP32 工具链的 `ld.exe` 无法处理中文绝对路径，会报 `cannot open map file ... No such file or directory`。
+
+1. 安装 VS Code 与 PlatformIO 插件，克隆本仓库到 ASCII 路径。
 2. 将微雪官方示例中适配过的 `Arduino_GFX`（v1.6.4，含 `Arduino_CO5300`）复制到 `lib/`：
    <https://github.com/waveshareteam/ESP32-S3-Touch-AMOLED-2.16/tree/main/examples/arduino/libraries/GFX_Library_for_Arduino>
-3. 连接开发板 USB 口，编译并烧录：
+3. 先确认能编译（不需要开发板）：
+   ```bash
+   pio run
+   ```
+   当前基线结果：`RAM 7.4% (24,248 / 327,680 bytes)`、`Flash 4.9% (322,956 / 6,553,600 bytes)`，`firmware.bin` 约 321KB。
+4. 连接开发板 USB 口，烧录并看日志：
    ```bash
    pio run -t upload
    pio device monitor
    ```
-4. 当前 `setup()` 仅调用各模块占位函数；从 `display_driver.cpp`、`touch_manager.cpp`、`ui_manager.cpp` 的 TODO 开始实现即可。
+5. 当前 `setup()` 仅调用各模块占位函数；从 `display_driver.cpp`、`touch_manager.cpp`、`ui_manager.cpp` 的 TODO 开始实现即可。
 
 ## 已知注意事项
 
+- **路径不能含中文**：工具链 `ld.exe` 会按旧代码页解析 UTF-8 路径导致链接失败，这是本项目从 `D:\微雪唤醒小爱` 迁到 `D:\wx-wakeup` 的原因。
+- **`lib_ldf_mode` 必须为 `chain`**：`deep+` 会漏掉 `WiFi → Network` 的传递依赖，在 core 3.x 下报 `Network.h: No such file or directory`。
 - **不要使用 TFT_eSPI**：它不支持 CO5300 的 QSPI AMOLED，必须使用微雪适配版 Arduino_GFX。
 - 启用 OPI PSRAM 时 Flash 与 PSRAM 共用总线，PlatformIO 会把 Flash 模式自动降为 DIO。
 - `WiFiManager 2.0.17` 在 Arduino core 3.x 下若出现 `FS`/WebServer 编译错误，可改用 `WiFiManager=https://github.com/tzapu/WiFiManager.git#master`。

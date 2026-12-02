@@ -20,6 +20,27 @@
 
 - 暂无
 
+## [0.1.2] - 2026-12-02 18:42 (+0800)
+
+首次真实编译验证版本：修复依赖解析错误，工程在 PlatformIO 下完整编译通过。
+
+### 修复
+- `platformio.ini`：`lib_ldf_mode` 由 `deep+` 改为 `chain`。`deep+` 会跳过 `WiFi → Network` 的传递依赖解析，导致 Arduino-ESP32 3.3.12 下报 `fatal error: Network.h: No such file or directory`。
+- 工具链 `ld.exe` 无法处理含中文的绝对路径（把 UTF-8 字节按旧代码页解析成乱码），链接时报 `cannot open map file ...`；项目已迁移到纯 ASCII 路径 `D:\wx-wakeup` 后恢复正常。
+
+### 构建
+- 首次编译成功：`RAM 7.4% (24,248 / 327,680 bytes)`，`Flash 4.9% (322,956 / 6,553,600 bytes)`，`firmware.bin` 321KB。
+- 验证分区表 `default_16MB.csv` 实际生效：双 app 分区各 6.25MB（OTA）+ 3.5MB SPIFFS，与 16MB Flash 匹配。
+- 依赖解析结果确认：`lvgl 8.4.0`、`XPowersLib 0.3.3`、`SensorLib 0.5.2`、`PubSubClient 2.8.0`、`WiFiManager 2.0.17`、`Wire 3.3.12`（framework 内置）。
+- 已知无害告警：`CORE_DEBUG_LEVEL` 重复定义（platformio.ini 与 core 各定义一次）；WiFiManager 内部 `%d` 格式化 `uint32_t` 的 format 告警。
+
+### 文档
+- `README.md`：新增“路径不能含中文”的硬性限制说明，补充编译验证状态与内存占用。
+- `README.md`：版本号与版本历史表更新至 0.1.2。
+
+### 变更
+- `include/app_config.h`：`kVersion` 由 `0.1.1` 更新为 `0.1.2`。
+
 ## [0.1.1] - 2026-12-02 17:31 (+0800)
 
 文档版本：建立更新日志机制，明确"每次改动先写文档再上传"的流程。

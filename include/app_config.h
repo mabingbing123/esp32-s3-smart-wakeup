@@ -7,7 +7,7 @@ namespace app {
 
 constexpr char kName[] = "ESP32-S3 Smart Wakeup";
 // 版本号：每次改动同步更新 CHANGELOG.md 与本常量
-constexpr char kVersion[] = "0.1.1";
+constexpr char kVersion[] = "0.1.2";
 
 constexpr uint32_t kSerialBaud = 115200;
 constexpr uint32_t kLoopDelayMs = 5;
