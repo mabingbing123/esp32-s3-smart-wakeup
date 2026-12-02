@@ -4,7 +4,7 @@
 
 项目目标是把 2.16 英寸 AMOLED 触控屏、AXP2101 电源管理、Wi-Fi/MQTT 与 BLE 唤醒整合为一个可扩展的桌面智能终端骨架。
 
-> **当前状态**：项目骨架阶段。已完成 PlatformIO 配置、引脚定义、LVGL 配置与各模块占位函数；屏幕点亮、触摸、网络与 BLE 的具体逻辑仍待实现。
+> **当前状态**：项目骨架阶段。已完成 PlatformIO 配置、引脚定义、共享 I2C 初始化、初始化状态返回、主循环钩子与各模块占位函数；屏幕点亮、触摸、网络与 BLE 的具体逻辑仍待实现。
 
 ## 硬件平台
 
@@ -46,7 +46,9 @@
 
 ```text
 include/
+  app_config.h      全局常量、版本号与功能开关
   board_pins.h      板级引脚与屏幕分辨率定义
+  i2c_bus.h         板载共享 I2C 总线接口
   lv_conf.h         LVGL 8.4 最小配置（时基使用 millis()）
   power_manager.h   AXP2101 电源管理接口
   display_driver.h  CO5300 显示驱动接口
@@ -55,8 +57,9 @@ include/
   network_mgr.h     Wi-Fi / MQTT 接口
   ble_wake.h        BLE 唤醒接口
 src/
-  main.cpp          初始化入口与主循环
-  *_manager.cpp     各模块占位实现（TODO）
+  main.cpp          启动顺序编排与主循环
+  i2c_bus.cpp       共享 I2C 初始化（400kHz）
+  *_manager.cpp     各模块占位实现（TODO，含 loop 钩子）
 lib/                本地驱动库（微雪适配版 Arduino_GFX 等）
 platformio.ini      PlatformIO 构建配置
 ```

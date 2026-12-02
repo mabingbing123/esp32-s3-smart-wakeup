@@ -14,15 +14,19 @@
 #define LCD_WIDTH        480
 #define LCD_HEIGHT       480
 
+// ---- 板载共享 I2C（触摸 / AXP2101 / IMU / RTC / Codec 共用）----
+#define PIN_I2C_SCL      14
+#define PIN_I2C_SDA      15
+
 // ---- CST9220 触摸 (I2C + INT + RST) ----
-#define PIN_TP_SCL       14
-#define PIN_TP_SDA       15
+#define PIN_TP_SCL       PIN_I2C_SCL
+#define PIN_TP_SDA       PIN_I2C_SDA
 #define PIN_TP_INT       11
 #define PIN_TP_RST       40
 
 // ---- AXP2101 电源管理 (与触摸共用 I2C) ----
-#define PIN_PMU_SCL      14
-#define PIN_PMU_SDA      15
+#define PIN_PMU_SCL      PIN_I2C_SCL
+#define PIN_PMU_SDA      PIN_I2C_SDA
 
 // ---- 其他常用引脚 ----
 #define PIN_USER_KEY     18   // 板载 Key3，按下接地
